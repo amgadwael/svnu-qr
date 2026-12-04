@@ -1,0 +1,12 @@
+# Node
+node_modules/
+*.db
+*.log
+
+# Flutter
+attendance_mobile/build/
+attendance_mobile/.dart_tool/
+
+# IDE / OS
+.idea/
+.DS_Store

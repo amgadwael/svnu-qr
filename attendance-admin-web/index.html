@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attendance Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            canvas: '#F8F9FA',
+            accent: { DEFAULT: '#F5B800', dark: '#D9A300', soft: '#FFF6D6' },
+            ink: '#18181B',
+            slate2: '#64748B',
+            ok: '#10B981',
+            bad: '#EF4444',
+          },
+          boxShadow: { soft: '0 2px 12px rgba(24,24,27,0.05)' },
+        },
+      },
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { background: #F8F9FA; color: #18181B; }
+    .nav-item.active { background: #F5B800; color: #18181B; }
+    .nav-item:not(.active):hover { background: #F1F5F9; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; }
+    .pill::before { content: ''; width: 6px; height: 6px; border-radius: 9999px; background: currentColor; }
+    .pill-ok { background: rgba(16,185,129,.12); color: #059669; }
+    .pill-bad { background: rgba(239,68,68,.12); color: #DC2626; }
+    .pill-gray { background: #F1F5F9; color: #64748B; }
+    .pill-amber { background: #FFF6D6; color: #A87C00; }
+    .input { width: 100%; border: 1px solid #E2E8F0; background: #fff; border-radius: 12px; padding: 10px 14px; font-size: 14px; outline: none; transition: .15s; }
+    .input:focus { border-color: #F5B800; box-shadow: 0 0 0 3px rgba(245,184,0,.2); }
+    .btn-primary { background: #F5B800; color: #18181B; font-weight: 700; border-radius: 12px; padding: 10px 18px; font-size: 14px; transition: .15s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap; }
+    .btn-primary:hover { background: #D9A300; }
+    .btn-primary:disabled { opacity: .6; cursor: not-allowed; }
+    .btn-ghost { border: 1px solid #E2E8F0; background: #fff; color: #18181B; font-weight: 600; border-radius: 12px; padding: 8px 14px; font-size: 13px; transition: .15s; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .btn-ghost:hover { background: #F8FAFC; border-color: #CBD5E1; }
+    .btn-ghost:disabled { opacity: .5; cursor: not-allowed; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: #64748B; font-weight: 600; text-align: left; padding: 12px 16px; }
+    td { padding: 12px 16px; font-size: 14px; }
+    tbody tr { border-top: 1px solid #F1F5F9; }
+    tbody tr:hover { background: #FAFAFB; }
+    .session-row.selected { background: #FFF9E5; box-shadow: inset 3px 0 0 #F5B800; }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- ============ LOGIN VIEW ============ -->
+  <section id="login-view" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-soft p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-xl bg-accent flex items-center justify-center"><i data-lucide="graduation-cap" class="w-6 h-6"></i></div>
+        <div>
+          <h1 class="text-xl font-extrabold leading-tight">Attendance Admin</h1>
+          <p class="text-sm text-slate2">Sign in to manage your university</p>
+        </div>
+      </div>
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold mb-1.5" for="login-email">University email</label>
+          <input id="login-email" type="email" class="input" placeholder="admin@uni.edu" value="admin@uni.edu" required autocomplete="username" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1.5" for="login-password">Password</label>
+          <input id="login-password" type="password" class="input" placeholder="••••••" value="123456" required autocomplete="current-password" />
+        </div>
+        <p id="login-error" class="hidden text-sm text-bad bg-red-50 rounded-xl px-3 py-2"></p>
+        <button id="login-btn" type="submit" class="btn-primary w-full">Sign in</button>
+      </form>
+      <p class="text-xs text-slate2 mt-5 text-center">Demo admin: <span class="font-semibold">admin@uni.edu</span> / <span class="font-semibold">123456</span></p>
+    </div>
+  </section>
+
+  <!-- ============ DASHBOARD VIEW ============ -->
+  <section id="dashboard-view" class="hidden min-h-screen flex">
+    <!-- Sidebar -->
+    <aside class="w-20 md:w-60 shrink-0 bg-white border-r border-slate-100 flex flex-col p-3 md:p-4 sticky top-0 h-screen">
+      <div class="flex items-center gap-3 px-1 md:px-2 mb-8 mt-1 justify-center md:justify-start">
+        <div class="w-10 h-10 rounded-xl bg-accent flex items-center justify-center shrink-0"><i data-lucide="graduation-cap" class="w-5 h-5"></i></div>
+        <span class="hidden md:block font-extrabold text-lg">Attendance</span>
+      </div>
+      <nav class="space-y-1.5">
+        <button data-tab="users" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm justify-center md:justify-start transition">
+          <i data-lucide="users" class="w-5 h-5 shrink-0"></i><span class="hidden md:block">Overview &amp; Users</span>
+        </button>
+        <button data-tab="sessions" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-slate2 justify-center md:justify-start transition">
+          <i data-lucide="clipboard-list" class="w-5 h-5 shrink-0"></i><span class="hidden md:block">Sessions &amp; Reports</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Main -->
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="h-16 bg-white border-b border-slate-100 flex items-center justify-between px-4 md:px-8 sticky top-0 z-10">
+        <h2 id="page-title" class="text-lg font-extrabold">Overview &amp; Users</h2>
+        <div class="flex items-center gap-3">
+          <div class="hidden sm:flex items-center gap-2 text-sm">
+            <div id="admin-avatar" class="w-8 h-8 rounded-full bg-accent-soft text-[#A87C00] font-bold flex items-center justify-center">A</div>
+            <span id="admin-name" class="font-semibold"></span>
+          </div>
+          <button id="logout-btn" class="btn-ghost"><i data-lucide="log-out" class="w-4 h-4"></i>Logout</button>
+        </div>
+      </header>
+
+      <main class="p-4 md:p-8 space-y-6">
+
+        <!-- ===== TAB 1: USERS ===== -->
+        <div id="tab-users" class="space-y-6">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl shadow-soft p-5 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-accent-soft flex items-center justify-center"><i data-lucide="graduation-cap" class="w-6 h-6 text-[#A87C00]"></i></div>
+              <div><p class="text-sm text-slate2 font-medium">Total Students</p><p id="kpi-students" class="text-3xl font-extrabold">–</p></div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-soft p-5 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center"><i data-lucide="smartphone" class="w-6 h-6 text-ok"></i></div>
+              <div><p class="text-sm text-slate2 font-medium">Bound Devices</p><p id="kpi-bound" class="text-3xl font-extrabold">–</p></div>
+            </div>
+            <div class="bg-white rounded-2xl shadow-soft p-5 flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center"><i data-lucide="calendar-check" class="w-6 h-6 text-slate2"></i></div>
+              <div><p class="text-sm text-slate2 font-medium">Total Sessions</p><p id="kpi-sessions" class="text-3xl font-extrabold">–</p></div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-soft p-6">
+            <h3 class="font-extrabold text-base mb-4">Add New Account</h3>
+            <form id="user-form" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3 items-end">
+              <div><label class="block text-xs font-semibold text-slate2 mb-1">Name</label><input id="u-name" class="input" placeholder="Full name" required /></div>
+              <div><label class="block text-xs font-semibold text-slate2 mb-1">University Email</label><input id="u-email" type="email" class="input" placeholder="name@uni.edu" required /></div>
+              <div><label class="block text-xs font-semibold text-slate2 mb-1">Password</label><input id="u-password" type="text" class="input" placeholder="Password" required /></div>
+              <div><label class="block text-xs font-semibold text-slate2 mb-1">Role</label>
+                <select id="u-role" class="input"><option value="student">student</option><option value="admin">admin</option></select>
+              </div>
+              <button type="submit" id="u-submit" class="btn-primary"><i data-lucide="user-plus" class="w-4 h-4"></i>Create Account</button>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-2xl shadow-soft overflow-hidden">
+            <div class="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h3 class="font-extrabold text-base">All Accounts</h3>
+              <div class="relative w-full sm:w-72">
+                <i data-lucide="search" class="w-4 h-4 text-slate2 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="user-search" class="input !pl-9" placeholder="Search by name or email" />
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead class="bg-slate-50/70"><tr><th>Name</th><th>Email</th><th>Role</th><th>Device</th><th class="text-right">Action</th></tr></thead>
+                <tbody id="users-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== TAB 2: SESSIONS ===== -->
+        <div id="tab-sessions" class="hidden grid grid-cols-1 xl:grid-cols-5 gap-6">
+          <div class="xl:col-span-2 bg-white rounded-2xl shadow-soft overflow-hidden self-start">
+            <div class="p-6 space-y-4">
+              <h3 class="font-extrabold text-base">Sessions</h3>
+              <form id="session-form" class="flex gap-2">
+                <input id="s-course" class="input" placeholder="New session course name" required />
+                <button type="submit" class="btn-primary"><i data-lucide="plus" class="w-4 h-4"></i>Start</button>
+              </form>
+            </div>
+            <div id="sessions-list" class="max-h-[60vh] overflow-y-auto"></div>
+          </div>
+
+          <div class="xl:col-span-3 space-y-4">
+            <div class="bg-white rounded-2xl shadow-soft p-6">
+              <h3 class="font-extrabold text-base mb-1">Manual Override / Add Student</h3>
+              <p id="manual-hint" class="text-sm text-slate2 mb-4">Select a session to add or override a student's status.</p>
+              <form id="manual-form" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <input id="m-email" type="email" class="input md:col-span-2" placeholder="student_email@uni.edu" required list="student-emails" />
+                <datalist id="student-emails"></datalist>
+                <select id="m-status" class="input"><option value="present">Present</option><option value="absent">Absent</option></select>
+                <button id="m-submit" type="submit" class="btn-primary" disabled>Submit</button>
+              </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-soft overflow-hidden">
+              <div class="p-6 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <h3 id="att-title" class="font-extrabold text-base truncate">Attendance</h3>
+                  <p id="att-sub" class="text-sm text-slate2">No session selected</p>
+                </div>
+                <div class="flex gap-2">
+                  <button id="end-session-btn" class="btn-ghost hidden"><i data-lucide="square" class="w-4 h-4"></i>End session</button>
+                  <button id="export-btn" class="btn-ghost" disabled><i data-lucide="download" class="w-4 h-4"></i>Export CSV</button>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full">
+                  <thead class="bg-slate-50/70"><tr><th>Student</th><th>Email</th><th>Method</th><th>Status</th><th>Timestamp</th></tr></thead>
+                  <tbody id="att-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </section>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden max-w-sm rounded-xl px-4 py-3 text-sm font-semibold shadow-lg bg-ink text-white"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
