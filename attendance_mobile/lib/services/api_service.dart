@@ -19,7 +19,7 @@ class ApiException implements Exception {
 class ApiService {
   ApiService._();
 
-  static const defaultBaseUrl = 'http://192.168.1.8:3000';
+  static const defaultBaseUrl = 'https://svnu-qr-production.up.railway.app';
   static const _kBaseUrl = 'base_url';
   static const _kToken = 'token';
   static const _kUser = 'user';

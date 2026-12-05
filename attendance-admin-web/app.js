@@ -2,11 +2,7 @@
 'use strict';
 
 /* ───────────── Config ───────────── */
-const API_BASE =
-  window.API_BASE ||
-  (location.protocol.startsWith('http') && !['localhost', '127.0.0.1'].includes(location.hostname)
-    ? `http://${location.hostname}:3000`
-    : 'http://localhost:3000');
+const API_BASE = window.API_BASE || 'https://svnu-qr-production.up.railway.app';
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) =>
