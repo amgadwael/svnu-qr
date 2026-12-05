@@ -1,6 +1,7 @@
-# Minimum iOS version required by the plugins used (local_auth 13.0, device_info_plus 13.0,
-# shared_preferences 13.0, mobile_scanner 12.0).
-platform :ios, '13.0'
+# Minimum iOS version for the app and its plugins (local_auth, device_info_plus,
+# shared_preferences need 13.0; mobile_scanner 12.0). Set to 15.0 so Flutter does
+# not need to bump it during the build.
+platform :ios, '15.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'

@@ -25,6 +25,12 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Clean and install CocoaPods
+        run: |
+          cd ios
+          rm -rf Pods Podfile.lock
+          pod install --repo-update
+
       - name: Build iOS (no codesign)
         run: flutter build ios --release --no-codesign
 
